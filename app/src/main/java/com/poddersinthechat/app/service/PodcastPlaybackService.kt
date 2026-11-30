@@ -129,19 +129,26 @@ class PodcastPlaybackService : MediaSessionService() {
                 .target { drawable ->
                     currentArtworkBitmap = (drawable as? BitmapDrawable)?.bitmap
                     // Re-post notification with loaded artwork
-                    postNotification(episode.title, episode.feedTitle, isPlaying, playerManager.mediaSession)
+                    postNotification(
+                        episode.title,
+                        episode.feedTitle,
+                        isPlaying,
+                        player.playbackState,
+                        playerManager.mediaSession
+                    )
                 }
                 .build()
             Coil.imageLoader(this).enqueue(imageRequest)
         }
 
-        postNotification(episode.title, episode.feedTitle, isPlaying, playerManager.mediaSession)
+        postNotification(episode.title, episode.feedTitle, isPlaying, player.playbackState, playerManager.mediaSession)
     }
 
     private fun postNotification(
         episodeTitle: String,
         feedTitle: String,
         isPlaying: Boolean,
+        playbackState: Int,
         mediaSession: MediaSession
     ) {
         val openAppIntent = Intent(this, MainActivity::class.java).apply {
@@ -217,7 +224,14 @@ class PodcastPlaybackService : MediaSessionService() {
 
         val notification = builder.build()
 
-        if (isPlaying) {
+        // Stay a foreground service while an episode is loaded, even while
+        // paused. Pausing happens on every transient audio-focus loss (a call,
+        // an Instagram clip, ...); dropping foreground status at that moment
+        // makes the process killable while the user is in the other app, and
+        // playback ends up "stopped completely" (restored from the database
+        // on next launch) instead of resuming when focus returns.
+        val keepForeground = isPlaying || playbackState != Player.STATE_IDLE
+        if (keepForeground) {
             val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
             } else {
