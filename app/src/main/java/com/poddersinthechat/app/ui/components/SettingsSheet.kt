@@ -1,7 +1,9 @@
 package com.poddersinthechat.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,7 @@ import com.poddersinthechat.app.ui.theme.PrimaryPurple
  * App-wide preferences: playback speed, auto-advance, theme, and offline
  * download retention.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsSheet(
     themeMode: ThemeMode,
@@ -107,7 +109,10 @@ fun SettingsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 SPEED_OPTIONS.forEach { speed ->
                     FilterChip(
                         selected = playbackSpeed == speed,
@@ -241,7 +246,10 @@ fun SettingsSheet(
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     REFRESH_HOUR_OPTIONS.forEach { hour ->
                         FilterChip(
                             selected = refreshHourOfDay == hour,
@@ -315,7 +323,10 @@ fun SettingsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 RETENTION_OPTIONS.forEach { days ->
                     FilterChip(
                         selected = retentionDays == days,
